@@ -1,0 +1,24 @@
+{
+  "report_title": "Quarterly Business Metrics - Q2 2024",
+  "company": "Acme Corp",
+  "period": "Q2 2024",
+  "metrics": [
+    {"name": "Total Revenue", "value": 142000, "previous": 128000, "unit": "USD"},
+    {"name": "New Customers", "value": 385, "previous": 310, "unit": "count"},
+    {"name": "Customer Retention", "value": 94.2, "previous": 91.8, "unit": "percent"},
+    {"name": "Avg Order Value", "value": 368.83, "previous": 412.90, "unit": "USD"},
+    {"name": "Support Tickets", "value": 142, "previous": 189, "unit": "count"},
+    {"name": "NPS Score", "value": 72, "previous": 65, "unit": "score"}
+  ],
+  "departments": [
+    {"name": "Engineering", "headcount": 45, "budget_used": 82.3, "projects_completed": 12},
+    {"name": "Sales", "headcount": 28, "budget_used": 91.5, "projects_completed": 8},
+    {"name": "Marketing", "headcount": 15, "budget_used": 78.9, "projects_completed": 6},
+    {"name": "Support", "headcount": 20, "budget_used": 65.2, "projects_completed": 15}
+  ],
+  "monthly_revenue": [
+    {"month": "April", "revenue": 44500},
+    {"month": "May", "revenue": 47200},
+    {"month": "June", "revenue": 50300}
+  ]
+}

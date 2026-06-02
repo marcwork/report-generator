@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report_title | default('Metrics Report') }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+        }
+
+        .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .header .subtitle { font-size: 14px; opacity: 0.85; }
+
+        .content {
+            background: white;
+            padding: 32px 40px;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .section { margin-bottom: 36px; }
+
+        .section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #7c3aed;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: #faf5ff;
+            border: 1px solid #e9d5ff;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .metric-card .label {
+            font-size: 12px; color: #7c3aed; text-transform: uppercase;
+            letter-spacing: 0.5px; margin-bottom: 8px;
+        }
+
+        .metric-card .value { font-size: 28px; font-weight: 700; color: #1e293b; }
+
+        .metric-card .change {
+            font-size: 13px; margin-top: 6px; font-weight: 600;
+        }
+
+        .positive { color: #16a34a; }
+        .negative { color: #dc2626; }
+        .neutral { color: #64748b; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+
+        th {
+            background: #faf5ff; color: #6b21a8; font-size: 12px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            padding: 12px 16px; text-align: left;
+            border-bottom: 2px solid #e9d5ff;
+        }
+
+        td {
+            padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px;
+        }
+
+        tr:hover td { background: #faf5ff; }
+
+        .chart-container {
+            text-align: center; margin: 20px 0;
+        }
+
+        .chart-container img {
+            max-width: 100%; border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .progress-bar {
+            height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%; border-radius: 4px; transition: width 0.3s;
+        }
+
+        .fill-green { background: #16a34a; }
+        .fill-yellow { background: #ca8a04; }
+        .fill-red { background: #dc2626; }
+
+        .footer {
+            text-align: center; padding: 24px; color: #94a3b8; font-size: 12px;
+        }
+
+        @media print { body { background: white; } .container { padding: 0; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ report_title | default('Metrics Report') }}</h1>
+            <div class="subtitle">{{ company | default('') }} | {{ period | default('') }} | Generated: {{ generated_at }}</div>
+        </div>
+
+        <div class="content">
+            <!-- Key Metrics -->
+            {% if metrics %}
+            <div class="section">
+                <h2>Key Performance Indicators</h2>
+                <div class="metrics-grid">
+                    {% for m in metrics %}
+                    <div class="metric-card">
+                        <div class="label">{{ m.name }}</div>
+                        <div class="value">
+                            {% if m.unit == 'USD' %}${{ '{:,.0f}'.format(m.value) }}
+                            {% elif m.unit == 'percent' %}{{ '{:.1f}'.format(m.value) }}%
+                            {% elif m.unit == 'score' %}{{ m.value }}
+                            {% else %}{{ '{:,.0f}'.format(m.value) }}{% endif %}
+                        </div>
+                        {% if m.previous is defined and m.previous %}
+                        {% set change = ((m.value - m.previous) / m.previous * 100) %}
+                        <div class="change {{ 'positive' if change > 0 else 'negative' if change < 0 else 'neutral' }}">
+                            {{ '▲' if change > 0 else '▼' if change < 0 else '–' }} {{ '{:.1f}'.format(change | abs) }}%
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Charts -->
+            {% if charts %}
+            <div class="section">
+                <h2>Visual Analysis</h2>
+                {% for chart in charts %}
+                <div class="chart-container">
+                    <img src="data:image/png;base64,{{ chart.base64 }}" alt="{{ chart.title | default('Chart') }}">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Department Overview -->
+            {% if departments %}
+            <div class="section">
+                <h2>Department Overview</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Headcount</th>
+                            <th>Budget Used</th>
+                            <th>Projects Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dept in departments %}
+                        <tr>
+                            <td><strong>{{ dept.name }}</strong></td>
+                            <td>{{ dept.headcount }}</td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div class="progress-bar" style="flex:1;">
+                                        <div class="progress-fill {{ 'fill-green' if dept.budget_used < 80 else 'fill-yellow' if dept.budget_used < 95 else 'fill-red' }}"
+                                             style="width: {{ dept.budget_used }}%"></div>
+                                    </div>
+                                    <span>{{ '{:.1f}'.format(dept.budget_used) }}%</span>
+                                </div>
+                            </td>
+                            <td>{{ dept.projects_completed }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <!-- Monthly Revenue Table -->
+            {% if monthly_revenue %}
+            <div class="section">
+                <h2>Monthly Revenue</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in monthly_revenue %}
+                        <tr>
+                            <td>{{ m.month }}</td>
+                            <td>${{ '{:,.0f}'.format(m.revenue) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            Generated by Automated Report Generator v{{ generator_version }} | {{ generated_at }}
+        </div>
+    </div>
+</body>
+</html>
